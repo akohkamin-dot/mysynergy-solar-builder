@@ -31,7 +31,7 @@
 5. 看到**白話成果**：每月約省 RM、電費覆蓋 %、停電可撐多久、大太陽時能同時開哪些電器、一天的電從哪來。
 6. 按「取得報價」，會出現 toast 和元件飛進報價單圖示的動畫，接著開啟報價單摘要。摘要可以複製成文字。
 
-這是純前端工具，**沒有後端、沒有資料庫、沒有送出表單**。報價單只存在記憶體，重新整理就會清空。
+這是純前端工具，**沒有後端、沒有資料庫、沒有送出表單、沒有登入或付款**。已加入報價單的配置會寫進瀏覽器 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`），重新整理後還原；「清空重新組」會清掉這份清單。正在組裝、尚未按「取得報價」的草稿仍只留在記憶體。讀取時會丟掉壞掉的 JSON、未知元件 id，並把數量收成非負整數。私密瀏覽或容量滿了就略過儲存，不讓頁面當掉。
 
 ---
 
@@ -79,7 +79,8 @@ customize-solar/
    ├─ lib/calc.ts             summarize()、gainPerTap()、fmtGain()、round()、formatMoney()
    ├─ lib/impact.ts           computeImpact()、recommend()、fmtTime()
    ├─ lib/useCountUp.ts       數字跳動 hook
-   ├─ state/useBuild.ts       useReducer：caseType、qty、bill、quotes
+   ├─ state/useBuild.ts       useReducer：caseType、qty、bill、quotes；報價清單同步 localStorage
+   ├─ state/quoteStorage.ts   讀寫 `mysynergy.solarBuilder.quotes.v1`，並清掉壞資料
    ├─ i18n/dict.ts            zh / en / ms 三組文案（全文見附錄 A）
    ├─ i18n/LanguageContext.tsx  useT() → { lang, setLang, t, l }
    └─ components/
@@ -287,8 +288,11 @@ QuoteEntry = { id: number; caseType; qty; bill }
 | `dec` | 減 step，到 0 時刪除該 key |
 | `setQty` | 整包替換（「幫我配一套」用） |
 | `setBill` | 設定電費 |
-| `clear` | 清空 qty |
-| `addQuote` | 把目前配置存成新的 QuoteEntry，放在陣列最前面（id 遞增） |
+| `clear` | 清空 qty（不刪已存報價） |
+| `startOver` | 清空 qty，並清空已存報價清單（記憶體與 localStorage） |
+| `addQuote` | 把目前配置存成新的 QuoteEntry，放在陣列最前面（id = 目前最大 id + 1） |
+
+`useBuild` 啟動時用 `loadQuotes()` 還原報價清單，之後 `quotes` 一變就寫回 `localStorage`（空清單則 `removeItem`）。寫入包在 try/catch 裡。只存已加入報價單的配置，不存目前正在組的草稿，也不存客戶個資。
 
 ---
 
@@ -372,7 +376,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
   - 白話成果：每月約省 RM、覆蓋 %、停電可撐。
   - 表格：元件、數量、小計。最後一列總價，沒有價格時顯示「價格待定」。
 - 舊配置半透明顯示在下面。
-- 按鈕：「複製配置」（純文字摘要寫進剪貼簿，成功後顯示「已複製」）、「繼續調整」、「清空重新組」。
+- 按鈕：「複製配置」（純文字摘要寫進剪貼簿，成功後顯示「已複製」）、「繼續調整」、「清空重新組」（清掉目前數量和已存報價，並刪除 localStorage 裡的清單）。
 - 開啟時焦點移到關閉鈕；Esc 可以關閉；開啟期間鎖住 body 捲動。
 - `onClose` 必須用 `useCallback`，否則 effect 會重跑。
 
@@ -475,7 +479,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 
 **功能缺口（要做之前先問委託人）**
 - [ ] 報價單沒有送出管道：沒有後端，也沒有寄信或 WhatsApp。可以考慮「傳到 WhatsApp」連結或表單後端。
-- [ ] 報價單沒有保存，重新整理就會消失。
+- [x] 已加入報價單的配置存在本機 `localStorage`（`mysynergy.solarBuilder.quotes.v1`），重新整理會還原；「清空重新組」會清掉。沒有後端，也沒有客戶資料表單。
 - [x] 單元測試：`npm test`（Vitest）鎖定第 5.6 節的計算數字，並檢查三語文案 key／佔位符與元件資料。畫面（三種語言、375px、減少動態）仍靠人工在瀏覽器檢查。
 - [ ] 沒有 git。建議接手第一步先 `git init` 並提交。
 - [ ] 電價是單一費率，沒有 TNB 級距電價或 NEM / SELCO 等方案邏輯。

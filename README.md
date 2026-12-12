@@ -99,6 +99,10 @@ price: 1250,   // 每一個 unit 的價格，單位 RM
 
 所有介面文字都在 **`src/i18n/dict.ts`**，`zh`、`en`、`ms`（馬來語）三組。新增 key 時三組都要加，少一邊 TypeScript 會報錯。元件名稱、規格文字放在 `components.ts` 每一筆的 `{ zh, en, ms }` 欄位。馬來語是我翻的，正式上線前建議請懂馬來語的同事看一遍。預設語言是中文，使用者選的語言會記在瀏覽器。
 
+## 報價單會留在這台瀏覽器 / Saved quotes
+
+按「取得報價」之後，報價清單會存在這台瀏覽器的 `localStorage`（鍵名 `mysynergy.solarBuilder.quotes.v1`）。重新整理頁面還在；按報價單裡的「清空重新組」會清掉。還沒加入報價單的半成品不會被記住。沒有帳號、沒有上傳。私密瀏覽或儲存空間滿了時，這次的清單只留在畫面上，不會讓頁面壞掉。
+
 ## 專案結構
 
 ```
@@ -106,7 +110,8 @@ src/
   config/components.ts    元件資料、價格、計算參數（唯一資料來源）
   i18n/dict.ts            中英文案
   i18n/LanguageContext.tsx
-  state/useBuild.ts       選了什麼、報價單
+  state/useBuild.ts       選了什麼、報價單（已存配置會記在瀏覽器）
+  state/quoteStorage.ts   報價清單的 localStorage 讀寫與清理
   lib/calc.ts             kWp、發電量、總價、提醒
   lib/useCountUp.ts       數字跳動動畫
   components/

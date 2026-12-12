@@ -51,11 +51,12 @@ npm install
 npm run dev       # http://localhost:5173
 npm run build     # tsc -b && vite build → dist/
 npm run preview   # 預覽打包結果
+npm test          # Vitest 單元測試（計算、三語文案、元件資料）
 ```
 
 Claude Code 桌面版的預覽設定在 `.claude/launch.json`，設定名稱是 `solar-builder`（執行 `npm run dev`，port 5173）。
 
-`package.json` 的 dependencies 只有 `framer-motion`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`。
+`package.json` 的 dependencies 只有 `framer-motion`、`react`、`react-dom`。devDependencies 有 `@types/react`、`@types/react-dom`、`@vitejs/plugin-react`、`autoprefixer`、`postcss`、`tailwindcss`、`typescript`、`vite`、`vitest`。
 
 ---
 
@@ -269,6 +270,8 @@ segments：沒有板子 → 全天 grid；
 - 廠房電費 RM 20,000 → 427.8 kWp、7 × 50kW 逆變器
 - 暫時把價格都改成 RM 1,000 時，總價會正常顯示並跳動（RM 253,000），測完已改回 null
 
+這些數字由 `npm test` 回歸鎖定（`src/lib/calc.test.ts`、`src/lib/impact.test.ts`）。
+
 ---
 
 ## 6. 狀態管理：`state/useBuild.ts`
@@ -477,7 +480,7 @@ QuoteEntry = { id: number; caseType; qty; bill }
 **功能缺口（要做之前先問委託人）**
 - [ ] 報價單沒有送出管道：沒有後端，也沒有寄信或 WhatsApp。可以考慮「傳到 WhatsApp」連結或表單後端。
 - [x] 已加入報價單的配置存在本機 `localStorage`（`mysynergy.solarBuilder.quotes.v1`），重新整理會還原；「清空重新組」會清掉。沒有後端，也沒有客戶資料表單。
-- [ ] 沒有自動化測試。目前靠第 5.6 節的數字和人工在瀏覽器檢查（三種語言、375px、減少動態）。
+- [x] 單元測試：`npm test`（Vitest）鎖定第 5.6 節的計算數字，並檢查三語文案 key／佔位符與元件資料。畫面（三種語言、375px、減少動態）仍靠人工在瀏覽器檢查。
 - [ ] 沒有 git。建議接手第一步先 `git init` 並提交。
 - [ ] 電價是單一費率，沒有 TNB 級距電價或 NEM / SELCO 等方案邏輯。
 - [ ] 日發電只用固定 3.5 小時，沒有考慮屋頂方位、遮蔭或季節。

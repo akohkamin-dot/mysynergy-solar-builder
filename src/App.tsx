@@ -9,6 +9,7 @@ import { LangToggle, Logo, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
 import { WorkbenchSkeleton } from './components/Skeleton';
+import { ApplianceChips, LoadSim } from './components/ApplianceRow';
 import { Stage } from './components/Stage';
 import { Toast } from './components/Toast';
 import type { CaseType } from './config/components';
@@ -188,14 +189,23 @@ export default function App() {
             {booting ? (
               <WorkbenchSkeleton />
             ) : (
+              <LoadSim impact={impact}>
               <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:gap-12">
-                <div className="sticky top-16 z-10 -mx-4 bg-canvas px-4 pb-3 pt-4 sm:-mx-6 sm:px-6 lg:top-16 lg:mx-0 lg:flex lg:h-[calc(100vh-64px-88px)] lg:flex-col lg:gap-4 lg:self-start lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-8">
-                  <div className="h-[340px] lg:h-auto lg:min-h-0 lg:flex-1">
+                <div className="pt-4 lg:sticky lg:top-16 lg:flex lg:h-[calc(100vh-64px-88px)] lg:flex-col lg:gap-4 lg:self-start lg:pt-8">
+                  <div className="lg:min-h-0 lg:flex-1">
                     <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} />
                   </div>
-                  <CategoryTabs />
+                  <div className="hidden lg:block">
+                    <CategoryTabs />
+                  </div>
                 </div>
-                <div className="pb-32 pt-6 lg:pt-8">
+                <div className="pb-32 lg:pt-8">
+                  <div className="sticky top-16 z-10 -mx-4 mb-4 border-b border-zinc-200/80 bg-canvas px-4 py-2 lg:hidden">
+                    <CategoryTabs />
+                  </div>
+                  <div className="mb-6 lg:hidden">
+                    <ApplianceChips />
+                  </div>
                   <BillInput caseType={caseType} bill={bill} onChange={(b) => dispatch({ type: 'setBill', bill: b })} onRecommend={applyRecommended} />
                   <div className="my-8 hidden border-t border-zinc-200/80 lg:block" />
                   <ImpactPanel impact={impact} caseType={caseType} className="hidden lg:block" />
@@ -219,6 +229,7 @@ export default function App() {
                   />
                 </div>
               </div>
+              </LoadSim>
             )}
           </motion.main>
         )}

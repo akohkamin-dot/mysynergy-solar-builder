@@ -99,8 +99,12 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
   const { pops, drop } = useStagePops(summary);
 
   return (
-    <div ref={ref} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-ink">
-      <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-1 pt-3 sm:gap-4 sm:px-6 sm:pb-2 sm:pt-6" aria-live="polite">
+    <div ref={ref} className="relative flex h-auto min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-ink lg:h-full">
+      <div className="tnum flex items-start justify-between gap-2 px-4 pt-3 text-xs leading-[1.6] text-zinc-500 lg:hidden">
+        <span className="min-w-0">{t('sizeLine', { kwp: round(summary.kwp, 2).toFixed(2), kwh: summary.dailyKwh >= 100 ? formatMoney(Math.round(summary.dailyKwh)) : round(summary.dailyKwh, 1) })}</span>
+        <span className="shrink-0"><KwpInfo /></span>
+      </div>
+      <div className="relative z-10 hidden grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-1 pt-3 sm:gap-4 sm:px-6 sm:pb-2 sm:pt-6 lg:grid" aria-live="polite">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs text-zinc-500 sm:text-sm">
             {t('kpiSave')}
@@ -135,7 +139,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 px-2">
+      <div className="relative h-[112px] overflow-hidden px-2 lg:h-full lg:min-h-0">
         <Scene caseType={caseType} summary={summary} intensity={intensity} />
         {summary.kwp === 0 && (
           <p className="pointer-events-none absolute inset-x-6 top-[34%] mx-auto max-w-[28ch] rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-2 text-center text-sm leading-[1.6] text-zinc-600">
@@ -162,7 +166,7 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
         )}
       </div>
 
-      <ApplianceRow impact={impact} />
+      <ApplianceRow />
       <GainPops pops={pops} onDone={drop} />
     </div>
   );

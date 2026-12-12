@@ -49,7 +49,7 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
             key={cat}
             id={sectionId(cat)}
             aria-labelledby={`cat-${cat}`}
-            className={`scroll-mt-[34rem] lg:scroll-mt-24 ${index > 0 ? 'mt-8 border-t border-zinc-200/80 pt-8' : ''}`}
+            className={`scroll-mt-36 lg:scroll-mt-24 ${index > 0 ? 'mt-8 border-t border-zinc-200/80 pt-8' : ''}`}
           >
             <div className="mb-2 flex items-center gap-3">
               <span className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200/80 text-ink">
@@ -81,14 +81,14 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
   );
 }
 
-/** Segmented category jump, sticky with the stage on desktop and a scroller on mobile. */
+/** Four equal tabs. On phones they wrap inside 375px; on desktop they sit under the stage. */
 export function CategoryTabs() {
   const { t } = useT();
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Category>('panel');
   return (
     <nav aria-label={t('tabsLabel')} className="min-w-0">
-      <div className="flex gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1">
         {CATEGORY_ORDER.map((cat) => {
           const on = active === cat;
           return (
@@ -100,14 +100,14 @@ export function CategoryTabs() {
                 setActive(cat);
                 document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
               }}
-              className={`ui flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium lg:px-2 ${
+              className={`ui flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-[11px] font-medium leading-tight lg:flex-row lg:gap-2 lg:px-2 lg:text-sm ${
                 on
                   ? 'border border-zinc-200/80 bg-white text-ink'
                   : 'border border-transparent text-zinc-600 hover:text-ink active:bg-zinc-200/70'
               }`}
             >
               <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 shrink-0" />
-              <span className="whitespace-nowrap lg:whitespace-normal lg:text-center lg:leading-tight">{t(`cat_${cat}` as DictKey)}</span>
+              <span className="w-full whitespace-normal break-words text-balance">{t(`cat_${cat}` as DictKey)}</span>
             </button>
           );
         })}

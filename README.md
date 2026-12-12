@@ -11,7 +11,7 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-其他指令：`npm run build`（打包到 `dist/`）、`npm run preview`（預覽打包結果）。
+其他指令：`npm run build`（打包到 `dist/`）、`npm run preview`（預覽打包結果）、`npm test`（Vitest 單元測試）。
 
 ## 改價格 / Set prices
 

@@ -30,9 +30,9 @@ export function GainPops({ pops, onDone, size = 'lg' }: { pops: Pop[]; onDone: (
           <motion.div
             key={p.id}
             aria-hidden="true"
-            className={`pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full font-display font-bold shadow-lg ${
-              size === 'lg' ? 'px-3.5 py-1.5 text-base sm:text-lg' : 'px-2.5 py-1 text-xs'
-            } ${up ? 'bg-amber text-ink' : 'bg-ink/80 text-white'}`}
+            className={`tnum pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full font-display font-semibold ${
+              size === 'lg' ? 'px-3 py-2 text-sm sm:text-base' : 'px-2 py-1 text-xs'
+            } ${up ? 'bg-amber text-ink' : 'border border-zinc-700 bg-ink text-white'}`}
             style={{ x: '-50%', top: size === 'lg' ? `${30 + p.offset * 9}%` : -6 - p.offset * 26 }}
             initial={{ opacity: 0, y: 12, scale: 0.5 }}
             animate={{ opacity: [0, 1, 1, 0], y: up ? [12, -6, -22, -54] : [0, 6, 14, 30], scale: [0.5, 1.18, 1, 0.94], rotate: up ? [0, -4, 2, 0] : 0 }}

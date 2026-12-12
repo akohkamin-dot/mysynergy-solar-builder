@@ -128,6 +128,10 @@ const zh = {
   keepEditing: '繼續調整',
   startOver: '清空重新組',
   close: '關閉',
+  loading: '正在整理這個畫面',
+  emptyQuoteTitle: '還沒有儲存的報價',
+  emptyPartsTitle: '還沒有選擇元件',
+  emptyPartsBody: '從清單加入太陽能板與逆變器。組好之後，按「取得報價」就會出現在這裡。',
 };
 
 const en: typeof zh = {
@@ -255,6 +259,10 @@ const en: typeof zh = {
   keepEditing: 'Keep editing',
   startOver: 'Clear and start over',
   close: 'Close',
+  loading: 'Preparing this view',
+  emptyQuoteTitle: 'No saved quotes yet',
+  emptyPartsTitle: 'No parts selected',
+  emptyPartsBody: 'Add panels and an inverter from the list. When the system is ready, press “Get quote” and it will show up here.',
 };
 
 
@@ -383,6 +391,10 @@ const ms: typeof zh = {
   keepEditing: 'Terus ubah',
   startOver: 'Kosongkan dan mula semula',
   close: 'Tutup',
+  loading: 'Menyediakan paparan ini',
+  emptyQuoteTitle: 'Belum ada sebut harga disimpan',
+  emptyPartsTitle: 'Belum ada komponen dipilih',
+  emptyPartsBody: 'Tambah panel dan penyongsang dari senarai. Apabila sistem sudah siap, tekan “Dapatkan sebut harga” dan ia akan muncul di sini.',
 };
 
 export const dict = { zh, en, ms };

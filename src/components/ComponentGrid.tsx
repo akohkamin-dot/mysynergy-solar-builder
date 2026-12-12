@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import {
   CATEGORY_ICON,
   CATEGORY_ORDER,
@@ -38,23 +40,28 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
   const basicKw = IMPACT[caseType].backupBasicKw;
 
   return (
-    <div className="space-y-8">
-      {CATEGORY_ORDER.map((cat) => {
+    <div>
+      {CATEGORY_ORDER.map((cat, index) => {
         const list = componentsFor(caseType, cat);
         if (list.length === 0) return null;
         return (
-          <section key={cat} id={sectionId(cat)} aria-labelledby={`cat-${cat}`} className="scroll-mt-[calc(64px+44vh+64px)] lg:scroll-mt-20">
-            <div className="mb-1 flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-amber">
-                <Icon name={CATEGORY_ICON[cat]} className="h-[18px] w-[18px]" />
+          <section
+            key={cat}
+            id={sectionId(cat)}
+            aria-labelledby={`cat-${cat}`}
+            className={`scroll-mt-[34rem] lg:scroll-mt-24 ${index > 0 ? 'mt-8 border-t border-zinc-200/80 pt-8' : ''}`}
+          >
+            <div className="mb-2 flex items-center gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200/80 text-ink">
+                <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4" />
               </span>
-              <h2 id={`cat-${cat}`} className="font-display text-xl font-bold">
+              <h2 id={`cat-${cat}`} className="font-display text-lg font-semibold tracking-[-0.02em]">
                 {t(`cat_${cat}` as DictKey)}
               </h2>
-              {OPTIONAL_CATEGORIES.includes(cat) && <span className="text-sm text-slate">{t('optional')}</span>}
+              {OPTIONAL_CATEGORIES.includes(cat) && <span className="text-sm text-zinc-500">{t('optional')}</span>}
             </div>
-            <p className="mb-3 pl-10 text-sm text-slate">{t(hintKey(cat, caseType))}</p>
-            <div className="grid gap-2.5">
+            <p className="mb-4 text-sm leading-[1.6] text-zinc-600">{t(hintKey(cat, caseType))}</p>
+            <div className="grid gap-3">
               {list.map((c) => (
                 <ComponentCard
                   key={c.id}
@@ -74,22 +81,37 @@ export function ComponentGrid({ caseType, qty, kwp, onInc, onDec }: Props) {
   );
 }
 
-/** 手機上的類別快捷列 / quick category tabs for phones */
+/** Segmented category jump, sticky with the stage on desktop and a scroller on mobile. */
 export function CategoryTabs() {
   const { t } = useT();
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState<Category>('panel');
   return (
-    <nav aria-label={t('tabsLabel')} className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-0.5 lg:hidden">
-      {CATEGORY_ORDER.map((cat) => (
-        <button
-          key={cat}
-          type="button"
-          onClick={() => document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-medium ring-1 ring-line"
-        >
-          <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 text-amber-deep" />
-          {t(`cat_${cat}` as DictKey)}
-        </button>
-      ))}
+    <nav aria-label={t('tabsLabel')} className="min-w-0">
+      <div className="flex gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+        {CATEGORY_ORDER.map((cat) => {
+          const on = active === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              aria-current={on ? 'true' : undefined}
+              onClick={() => {
+                setActive(cat);
+                document.getElementById(sectionId(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              }}
+              className={`ui flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium lg:px-2 ${
+                on
+                  ? 'border border-zinc-200/80 bg-white text-ink'
+                  : 'border border-transparent text-zinc-600 hover:text-ink active:bg-zinc-200/70'
+              }`}
+            >
+              <Icon name={CATEGORY_ICON[cat]} className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap lg:whitespace-normal lg:text-center lg:leading-tight">{t(`cat_${cat}` as DictKey)}</span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

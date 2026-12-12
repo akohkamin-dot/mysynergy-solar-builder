@@ -4,18 +4,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0B1426',
-        navy: '#13203A',
-        dusk: '#1D2D4F',
-        roof: '#2A3A5C',
-        amber: { DEFAULT: '#F5A524', deep: '#9A5B00', soft: '#FDF1DA' },
-        mist: '#F2F4F7',
-        line: '#DCE2EA',
-        slate: '#5B6B82',
+        /* Primary ink and canvas. Amber is the only chromatic accent. */
+        ink: '#09090B',
+        navy: '#18181B',
+        dusk: '#F4F4F5',
+        roof: '#3F3F46',
+        amber: {
+          DEFAULT: '#D97706',
+          bright: '#F59E0B',
+          deep: '#92400E',
+          soft: '#FFFBEB',
+          line: '#FDE68A',
+        },
+        mist: '#FAFAFA',
+        canvas: '#FAFAFA',
+        line: '#E4E4E7',
+        slate: '#52525B',
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-        sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+        display: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+      },
+      maxWidth: {
+        workbench: '1360px',
       },
     },
   },

@@ -44,6 +44,15 @@ function warningText(w: Warning, t: ReturnType<typeof useT>['t']) {
   return t('warnRange', { kwp: w.kwp, min: w.min, max: w.max });
 }
 
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.25" />
+      <path d="M10 6.5v4.25M10 13.6v.01" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function KwpInfo() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -55,7 +64,7 @@ function KwpInfo() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setOpen(false)}
-        className="-my-1 grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+        className="ui -my-3 grid h-11 w-11 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200"
       >
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <circle cx="10" cy="10" r="7.5" />
@@ -69,7 +78,7 @@ function KwpInfo() {
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute left-0 top-7 z-20 w-60 rounded-xl bg-white p-3 text-xs leading-relaxed text-ink shadow-xl"
+            className="absolute left-0 top-8 z-20 w-60 rounded-xl border border-zinc-200/80 bg-white p-3 text-xs leading-[1.6] text-ink"
           >
             {t('kwpInfo')}
           </motion.span>
@@ -90,63 +99,66 @@ export const Stage = forwardRef<HTMLDivElement, Props>(function Stage({ caseType
   const { pops, drop } = useStagePops(summary);
 
   return (
-    <div ref={ref} className="relative flex h-full flex-col overflow-hidden rounded-[26px] bg-gradient-to-b from-ink via-navy to-dusk text-white">
-      {/* 白話 KPI / plain-language KPIs */}
-      <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-4 pb-1 pt-4 sm:px-6 sm:pt-5" aria-live="polite">
+    <div ref={ref} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white text-ink">
+      <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 pb-1 pt-3 sm:gap-4 sm:px-6 sm:pb-2 sm:pt-6" aria-live="polite">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs text-white/60 sm:text-sm">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 sm:text-sm">
             {t('kpiSave')}
-            <span className="rounded-md bg-white/10 px-1.5 py-px text-xs text-white/70">{t('estimate')}</span>
+            <span className="rounded-md border border-zinc-200/80 px-1.5 py-px text-xs text-zinc-500">{t('estimate')}</span>
           </div>
-          <div className="tnum mt-0.5 font-display text-[34px] font-bold leading-none text-amber sm:text-5xl">RM {formatMoney(Math.round(savings))}</div>
-          <div className="tnum mt-1.5 flex items-center gap-0.5 text-xs leading-tight text-white/55 sm:text-xs">
+          <div className="tnum mt-2 font-display text-[32px] font-semibold leading-none tracking-[-0.02em] text-amber sm:text-5xl">
+            RM {formatMoney(Math.round(savings))}
+          </div>
+          <div className="tnum mt-2 flex items-center gap-1 text-xs leading-[1.6] text-zinc-500">
             <span>{t('sizeLine', { kwp: round(summary.kwp, 2).toFixed(2), kwh: summary.dailyKwh >= 100 ? formatMoney(Math.round(summary.dailyKwh)) : round(summary.dailyKwh, 1) })}</span>
             <KwpInfo />
           </div>
         </div>
-        <div className="tnum w-[112px] space-y-2.5 sm:w-[150px]">
+        <div className="tnum w-28 space-y-3 sm:w-36">
           <div>
-            <div className="flex items-baseline justify-between text-xs text-white/60 sm:text-xs">
+            <div className="flex items-baseline justify-between gap-2 text-xs text-zinc-500">
               <span>{t('kpiCover')}</span>
-              <span className="font-display text-base font-bold text-white sm:text-lg">{Math.round(coverage)}%</span>
+              <span className="font-display text-base font-semibold tracking-[-0.02em] text-ink">{Math.round(coverage)}%</span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-zinc-100">
               <motion.div className="h-full w-full origin-left rounded-full bg-amber" initial={false} animate={{ scaleX: impact.coverage }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
             </div>
           </div>
           <div>
-            <div className="text-xs text-white/60 sm:text-xs">{t('kpiBackup')}</div>
+            <div className="text-xs text-zinc-500">{t('kpiBackup')}</div>
             {impact.usableKwh > 0 ? (
-              <div className="font-display text-base font-bold sm:text-lg">{fmtH(impact.backupBasicH)}</div>
+              <div className="font-display text-base font-semibold tracking-[-0.02em]">{fmtH(impact.backupBasicH)}</div>
             ) : (
-              <div className="text-xs text-white/60">{t('kpiBackupNone')}</div>
+              <div className="text-xs text-zinc-500">{t('kpiBackupNone')}</div>
             )}
           </div>
         </div>
       </div>
 
-      {/* 場景 / scene */}
       <div className="relative min-h-0 flex-1 px-2">
         <Scene caseType={caseType} summary={summary} intensity={intensity} />
         {summary.kwp === 0 && (
-          <p className="pointer-events-none absolute inset-x-0 top-[38%] mx-auto max-w-[24ch] text-center text-sm leading-snug text-white/75">{t('emptyStage')}</p>
+          <p className="pointer-events-none absolute inset-x-6 top-[34%] mx-auto max-w-[28ch] rounded-xl border border-zinc-200/80 bg-white/90 px-3 py-2 text-center text-sm leading-[1.6] text-zinc-600">
+            {t('emptyStage')}
+          </p>
         )}
         <AnimatePresence>
           {warning && (
             <motion.div
               key={warning.kind}
               role="status"
-              initial={{ opacity: 0, y: -6 }}
+              initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-x-4 top-1 z-10 mx-auto max-w-md rounded-xl bg-amber-soft px-3 py-2 text-[12.5px] leading-snug text-ink"
+              className="absolute inset-x-4 top-2 z-10 mx-auto flex max-w-md items-start gap-2 rounded-xl border border-amber-line bg-amber-soft px-3 py-2 text-xs leading-[1.6] text-amber-deep sm:text-sm"
             >
-              {warningText(warning, t)}
+              <AlertIcon />
+              <span>{warningText(warning, t)}</span>
             </motion.div>
           )}
         </AnimatePresence>
         {caseType === 'commercial' && (
-          <div className="pointer-events-none absolute bottom-1 left-4 text-xs text-white/60">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</div>
+          <div className="tnum pointer-events-none absolute bottom-1 left-4 text-xs text-zinc-500">{t('tileNote', { n: CASE_TYPES.commercial.panelsPerTile })}</div>
         )}
       </div>
 

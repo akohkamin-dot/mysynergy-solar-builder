@@ -12,6 +12,7 @@ import { WorkbenchSkeleton } from './components/Skeleton';
 import { ApplianceChips, LoadSim } from './components/ApplianceRow';
 import { Stage } from './components/Stage';
 import { Toast } from './components/Toast';
+import { LeadGate } from './components/LeadGate';
 import type { CaseType } from './config/components';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
@@ -77,6 +78,7 @@ export default function App() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
   const [readyCase, setReadyCase] = useState<CaseType | null>(null);
+  const [leadDone, setLeadDone] = useState(() => { try { return Boolean(localStorage.getItem('mysynergy-lead')); } catch { return false; } });
 
   const summary = useMemo(() => (caseType ? summarize(caseType, qty) : null), [caseType, qty]);
   const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, bill) : null), [caseType, summary, bill]);
@@ -172,6 +174,9 @@ export default function App() {
         </div>
       </header>
 
+      {!leadDone ? (
+        <LeadGate onDone={() => setLeadDone(true)} />
+      ) : (
       <AnimatePresence mode="wait">
         {!caseType || !summary || !impact ? (
           <motion.div key="choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -234,8 +239,9 @@ export default function App() {
           </motion.main>
         )}
       </AnimatePresence>
+      )}
 
-      {summary && impact && !booting && <CheckoutBar summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
+      {leadDone && summary && impact && !booting && <CheckoutBar summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
       {impact && caseType && !booting && (
         <ImpactSheet open={impactOpen} onClose={closeImpact}>
           <ImpactPanel impact={impact} caseType={caseType} />

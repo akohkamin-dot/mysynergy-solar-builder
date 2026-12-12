@@ -8,8 +8,11 @@ import { FlyToCart, type Flyer } from './components/FlyToCart';
 import { LangToggle, Logo, QuoteButton } from './components/Header';
 import { ImpactPanel } from './components/ImpactPanel';
 import { QuoteSummary } from './components/QuoteSummary';
+import { WorkbenchSkeleton } from './components/Skeleton';
+import { ApplianceChips, LoadSim } from './components/ApplianceRow';
 import { Stage } from './components/Stage';
 import { Toast } from './components/Toast';
+import type { CaseType } from './config/components';
 import { useT } from './i18n/LanguageContext';
 import { summarize } from './lib/calc';
 import { computeImpact, recommend } from './lib/impact';
@@ -27,21 +30,27 @@ function ImpactSheet({ open, onClose, children }: { open: boolean; onClose: () =
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-40 flex items-end lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
+          <div className="absolute inset-0 bg-zinc-950/40" onClick={onClose} aria-hidden="true" />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={t('impactTitle')}
-            className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-[26px] bg-mist p-3 pb-[max(16px,env(safe-area-inset-bottom))]"
-            initial={{ y: 60 }}
+            className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border border-zinc-200/80 bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3"
+            initial={{ y: 24 }}
             animate={{ y: 0 }}
-            exit={{ y: 60 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+            exit={{ y: 24 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            <div className="flex items-center justify-between px-2 pb-2 pt-1">
-              <h2 className="font-display text-lg font-bold">{t('impactTitle')}</h2>
-              <button type="button" onClick={onClose} aria-label={t('close')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white">
-                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <div className="mx-auto mb-3 h-1 w-8 rounded-full bg-zinc-200" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3 pb-4">
+              <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">{t('impactTitle')}</h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t('close')}
+                className="ui grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-zinc-100 active:bg-zinc-200"
+              >
+                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                   <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
                 </svg>
               </button>
@@ -67,9 +76,26 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
+  const [readyCase, setReadyCase] = useState<CaseType | null>(null);
 
   const summary = useMemo(() => (caseType ? summarize(caseType, qty) : null), [caseType, qty]);
   const impact = useMemo(() => (caseType && summary ? computeImpact(summary, caseType, bill) : null), [caseType, summary, bill]);
+
+  useEffect(() => {
+    if (!caseType) {
+      setReadyCase(null);
+      return;
+    }
+    if (reduce !== false) {
+      if (reduce) setReadyCase(caseType);
+      return;
+    }
+    setReadyCase(null);
+    const id = window.setTimeout(() => setReadyCase(caseType), 320);
+    return () => window.clearTimeout(id);
+  }, [caseType, reduce]);
+
+  const booting = Boolean(caseType) && readyCase !== caseType && reduce !== true;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -118,17 +144,25 @@ export default function App() {
   const backToCases = () => dispatch({ type: 'setCase', caseType: null });
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line/70 bg-mist/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <button type="button" onClick={backToCases} className="flex min-w-0 items-center gap-2.5 rounded-lg">
+    <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-canvas">
+        <div className="mx-auto flex h-16 max-w-workbench items-center gap-3 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={backToCases}
+            className="ui flex min-h-11 min-w-0 items-center gap-3 rounded-lg pr-2 hover:bg-zinc-100 active:bg-zinc-200/70"
+          >
             <Logo className="h-8 w-8 shrink-0" />
-            <span className="hidden truncate font-display text-base font-bold sm:block sm:text-lg">{t('appName')}</span>
-            <span className="shrink-0 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-amber-deep">{t('demo')}</span>
+            <span className="hidden truncate font-display text-base font-semibold tracking-[-0.02em] sm:block">{t('appName')}</span>
+            <span className="shrink-0 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-xs font-medium text-zinc-500">{t('demo')}</span>
           </button>
           <div className="ml-auto flex items-center gap-2">
             {caseType && (
-              <button type="button" onClick={backToCases} className="hidden min-h-[44px] rounded-full px-3 text-sm text-slate hover:text-ink sm:block">
+              <button
+                type="button"
+                onClick={backToCases}
+                className="ui hidden min-h-11 items-center rounded-full px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-ink active:bg-zinc-200/70 sm:inline-flex"
+              >
                 {t('changeCase')}
               </button>
             )}
@@ -149,42 +183,60 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-8"
+            transition={{ duration: 0.2 }}
+            className="mx-auto max-w-workbench px-4 sm:px-6"
           >
-            <div className="sticky top-16 z-10 -mx-4 bg-mist px-4 pb-2 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex lg:h-[calc(100vh-64px-84px)] lg:flex-col lg:gap-4 lg:px-0 lg:pb-5 lg:pt-5">
-              <div className="h-[44vh] min-h-[300px] lg:h-auto lg:min-h-0 lg:flex-1">
-                <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} />
+            {booting ? (
+              <WorkbenchSkeleton />
+            ) : (
+              <LoadSim impact={impact}>
+              <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:gap-12">
+                <div className="pt-4 lg:sticky lg:top-16 lg:flex lg:h-[calc(100vh-64px-88px)] lg:flex-col lg:gap-4 lg:self-start lg:pt-8">
+                  <div className="lg:min-h-0 lg:flex-1">
+                    <Stage ref={stageRef} caseType={caseType} summary={summary} impact={impact} />
+                  </div>
+                  <div className="hidden lg:block">
+                    <CategoryTabs />
+                  </div>
+                </div>
+                <div className="pb-32 lg:pt-8">
+                  <div className="sticky top-16 z-10 -mx-4 mb-4 border-b border-zinc-200/80 bg-canvas px-4 py-2 lg:hidden">
+                    <CategoryTabs />
+                  </div>
+                  <div className="mb-6 lg:hidden">
+                    <ApplianceChips />
+                  </div>
+                  <BillInput caseType={caseType} bill={bill} onChange={(b) => dispatch({ type: 'setBill', bill: b })} onRecommend={applyRecommended} />
+                  <div className="my-8 hidden border-t border-zinc-200/80 lg:block" />
+                  <ImpactPanel impact={impact} caseType={caseType} className="hidden lg:block" />
+                  <div className="my-8 border-t border-zinc-200/80" />
+                  <div className="mb-6 flex items-end justify-between gap-4">
+                    <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{t(caseType)}</h1>
+                    <button
+                      type="button"
+                      onClick={backToCases}
+                      className="ui min-h-11 shrink-0 rounded-full border border-zinc-200/80 bg-white px-4 text-sm text-zinc-600 hover:border-zinc-300 hover:text-ink active:bg-zinc-50 sm:hidden"
+                    >
+                      {t('changeCase')}
+                    </button>
+                  </div>
+                  <ComponentGrid
+                    caseType={caseType}
+                    qty={qty}
+                    kwp={summary.kwp}
+                    onInc={(id) => dispatch({ type: 'inc', id })}
+                    onDec={(id) => dispatch({ type: 'dec', id })}
+                  />
+                </div>
               </div>
-              <CategoryTabs />
-            </div>
-            <div className="space-y-6 pb-40 pt-4 lg:pt-5">
-              <BillInput caseType={caseType} bill={bill} onChange={(b) => dispatch({ type: 'setBill', bill: b })} onRecommend={applyRecommended} />
-              <ImpactPanel impact={impact} caseType={caseType} className="hidden lg:block" />
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="font-display text-2xl font-bold">{t(caseType)}</h1>
-                <button
-                  type="button"
-                  onClick={backToCases}
-                  className="min-h-[44px] rounded-full px-3 text-sm text-slate ring-1 ring-line hover:text-ink hover:ring-ink sm:hidden"
-                >
-                  {t('changeCase')}
-                </button>
-              </div>
-              <ComponentGrid
-                caseType={caseType}
-                qty={qty}
-                kwp={summary.kwp}
-                onInc={(id) => dispatch({ type: 'inc', id })}
-                onDec={(id) => dispatch({ type: 'dec', id })}
-              />
-            </div>
+              </LoadSim>
+            )}
           </motion.main>
         )}
       </AnimatePresence>
 
-      {summary && impact && <CheckoutBar summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
-      {impact && caseType && (
+      {summary && impact && !booting && <CheckoutBar summary={summary} impact={impact} onSubmit={submit} onOpenImpact={() => setImpactOpen(true)} />}
+      {impact && caseType && !booting && (
         <ImpactSheet open={impactOpen} onClose={closeImpact}>
           <ImpactPanel impact={impact} caseType={caseType} />
         </ImpactSheet>
@@ -195,6 +247,7 @@ export default function App() {
         {summaryOpen && (
           <QuoteSummary
             quotes={quotes}
+            selectionEmpty={!summary || summary.items.length === 0}
             onClose={closeSummary}
             onStartOver={() => {
               dispatch({ type: 'startOver' });

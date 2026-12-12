@@ -1,13 +1,9 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 import { COMPONENT_BY_ID, IMPACT, type CaseType } from '../config/components';
 import type { Qty } from '../lib/calc';
+import { clearStoredQuotes, loadQuotes, saveQuotes, type QuoteEntry } from './quoteStorage';
 
-export interface QuoteEntry {
-  id: number;
-  caseType: CaseType;
-  qty: Qty;
-  bill: number;
-}
+export type { QuoteEntry };
 
 interface State {
   caseType: CaseType | null;
@@ -23,6 +19,7 @@ type Action =
   | { type: 'setQty'; qty: Qty }
   | { type: 'setBill'; bill: number }
   | { type: 'clear' }
+  | { type: 'startOver' }
   | { type: 'addQuote' };
 
 function reducer(state: State, action: Action): State {
@@ -62,18 +59,31 @@ function reducer(state: State, action: Action): State {
       return { ...state, bill: action.bill };
     case 'clear':
       return { ...state, qty: {} };
+    case 'startOver':
+      // 清空正在組的數量，也丟掉已存報價。Clear the draft and the saved quote list.
+      return { ...state, qty: {}, quotes: [] };
     case 'addQuote':
       if (!state.caseType || Object.keys(state.qty).length === 0) return state;
+      const nextId = state.quotes.reduce((max, q) => (q.id > max ? q.id : max), 0) + 1;
       return {
         ...state,
         quotes: [
-          { id: (state.quotes[0]?.id ?? 0) + 1, caseType: state.caseType, qty: { ...state.qty }, bill: state.bill },
+          { id: nextId, caseType: state.caseType, qty: { ...state.qty }, bill: state.bill },
           ...state.quotes,
         ],
       };
   }
 }
 
+function init(): State {
+  return { caseType: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: loadQuotes() };
+}
+
 export function useBuild() {
-  return useReducer(reducer, { caseType: null, qty: {}, bill: IMPACT.residential.defaultBill, quotes: [] });
+  const [state, dispatch] = useReducer(reducer, undefined, init);
+  useEffect(() => {
+    if (state.quotes.length === 0) clearStoredQuotes();
+    else saveQuotes(state.quotes);
+  }, [state.quotes]);
+  return [state, dispatch] as const;
 }

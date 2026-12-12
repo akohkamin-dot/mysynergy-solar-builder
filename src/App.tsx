@@ -197,7 +197,7 @@ export default function App() {
             quotes={quotes}
             onClose={closeSummary}
             onStartOver={() => {
-              dispatch({ type: 'clear' });
+              dispatch({ type: 'startOver' });
               setSummaryOpen(false);
             }}
           />
